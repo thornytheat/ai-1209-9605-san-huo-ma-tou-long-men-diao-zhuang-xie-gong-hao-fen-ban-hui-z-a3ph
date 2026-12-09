@@ -1,0 +1,15 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gantry_shift_accum"
+version = "0.1.0"
+description = "Dry bulk terminal gantry crane shift energy feature reduction and calibration rollback engine"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
+pattern = "test_*.py"

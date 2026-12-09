@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18364:8000"
+    environment:
+      PYTHONPATH: /app/src
+      GANTRY_DB_PATH: /tmp/gantry_shift.sqlite
+    restart: unless-stopped

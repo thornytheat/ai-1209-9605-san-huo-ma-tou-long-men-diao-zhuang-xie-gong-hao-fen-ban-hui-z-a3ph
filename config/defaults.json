@@ -1,0 +1,17 @@
+{
+  "service_name": "gantry_shift_accum",
+  "initial_rule_version": 1,
+  "tariff_scale": 1.0,
+  "hoist_efficiency_factor": 0.92,
+  "baseline_kwh_offset": 12.5,
+  "overload_ton_limit": 65.0,
+  "wind_halt_mps": 20.0,
+  "learning_rate": 0.04,
+  "grad_clip_norm": 1.5,
+  "coeff_decay": 0.005,
+  "initial_weights": [0.85, 0.14, 0.06],
+  "default_micro_batch_size": 4,
+  "shard_damping_factor": 0.35,
+  "max_outlier_zscore": 4.5,
+  "wal_busy_timeout_ms": 5000
+}
