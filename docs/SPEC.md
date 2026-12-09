@@ -44,7 +44,7 @@
 2. **Horizon Isolation**: Any cycle with `shift_seq > cutoff_shift_seq` or `cycle_ts_ms > cutoff_epoch_ms` is quarantined as a future-shift record prior to normalization.
 3. **Execution-Mode Equivalence**: For a fixed `rule_version` and starting weights, single-item streaming, micro-batch slicing of arbitrary width, full-batch ingestion, input permutation, and multi-crane shard merging produce equivalent reduced statistics and identical updated model coefficients.
 4. **Scale & Offset Robustness**: Large cumulative meter offsets (e.g. `1e12` kWh) and extreme feature magnitudes (`1e120` or `1e-120`) must remain finite and preserve small relative variations without division-by-zero on single-sample or constant-load batches.
-5. **Version Rollback & Shard Retraction**: Rolling back to an earlier `rule_version` isolates accumulated buffers and checkpoints belonging to superseded versions; retracting a late or faulty crane shard updates the ledger deterministically without residual contributions from the retracted shard.
+5. **Version Rollback & Shard Retraction**: Rolling back to an earlier `rule_version` isolates accumulated buffers and checkpoints belonging to superseded versions and restores only the target version's own coefficients (its latest committed checkpoint, else its activation-time weights). Retracting a late or faulty crane shard — or re-reporting a shift with late records — rewinds to the shift's pre-shift weights and atomically replays every later same-version shift, so recomputed energy statistics, coefficients, and gate alerts are identical to a same-version full-shift verification, and the official ledger always reflects exactly one complete accounting pass.
 
 ## 4. HTTP Endpoints
 

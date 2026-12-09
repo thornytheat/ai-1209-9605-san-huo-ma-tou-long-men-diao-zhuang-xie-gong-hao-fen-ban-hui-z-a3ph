@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from typing import Any
 
 
 class WalStorageError(Exception):
@@ -41,6 +42,7 @@ class TariffRuleVersion:
     is_active: bool = True
     created_at_ms: int = 0
     notes: str = ""
+    base_weights: tuple[float, float, float] | None = None
 
     def tariff_hash(self) -> str:
         """Compute deterministic digest binding downstream modules to rule parameters."""
@@ -74,6 +76,7 @@ class ShiftCheckpoint:
     status: str
     lock_rev: int
     updated_at_ms: int
+    base_weights: tuple[float, float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +103,8 @@ class RollbackOutcome:
     isolated_shards: int
     restored_weights: tuple[float, float, float]
     lock_rev: int
+    reactivated_checkpoints: int = 0
+    reactivated_shards: int = 0
 
 
 @dataclass(frozen=True)
@@ -112,3 +117,23 @@ class TerminalLedgerState:
     committed_shifts: tuple[ShiftCheckpoint, ...]
     isolated_shifts: tuple[ShiftCheckpoint, ...]
     retracted_shards: tuple[tuple[str, str, int], ...]
+
+
+@dataclass(frozen=True)
+class ShiftCorrectionEntry:
+    """One recomputed shift checkpoint inside an atomic correction transaction.
+
+    `shard_payloads` of None keeps the stored shard rows untouched; a provided
+    mapping replaces the shift's ACTIVE shard payloads (retracted crane rows are
+    still tombstoned by the retraction step of the same transaction).
+    """
+
+    shift_id: str
+    shift_seq: int
+    tariff_hash: str
+    active_cycles: int
+    total_tonnage: float
+    mean_kwh_per_ton: float
+    weights: tuple[float, float, float]
+    base_weights: tuple[float, float, float]
+    shard_payloads: dict[str, list[dict[str, Any]]] | None
